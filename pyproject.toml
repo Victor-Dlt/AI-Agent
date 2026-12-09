@@ -11,12 +11,12 @@ dependencies = [
     "anthropic>=2.18.0",
     "openai>=3.66.0",
     "pydantic>=2.14.4",
+    "python-dotenv>=1.2.4",
 ]
 
 [project.scripts]
-code-agent = "code_agent:main"
-agent = "code_agent:agent"
-tool = "code_agent:tools"
+code-agent = "code_agent.cli:main"
+
 
 [build-system]
 requires = ["uv_build>=0.13.8,<0.14.0"]
