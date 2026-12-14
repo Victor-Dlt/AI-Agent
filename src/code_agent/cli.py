@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from code_agent import agent
 
 
@@ -7,7 +9,7 @@ def main() -> None:
 
     while True:
         try:
-            user_input = input(">> ").strip()
+            user_input = input(f"{Path.cwd().resolve()} > ").strip()
         except (KeyboardInterrupt, EOFError):
             break
 
