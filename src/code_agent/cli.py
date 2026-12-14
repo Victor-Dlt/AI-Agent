@@ -1,4 +1,4 @@
-from code_agent import llm
+from code_agent import agent
 
 
 def main() -> None:
@@ -18,8 +18,5 @@ def main() -> None:
 
         messages.append({"role": "user", "content": user_input})
 
-        response = llm.complete(messages)
-
-        messages.append({"role": "assistant", "content": response.content})
-
-        print(f"\n --> {llm.extract_text(response)}\n")
+        answer = agent.run(messages)
+        print(f"\nAgent > {answer}\n")

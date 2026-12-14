@@ -41,9 +41,7 @@ class Tool(ABC):
         try:
             args = self.Args.model_validate(raw_input)
         except ValidationError as e:
-            return ToolResult(
-                f"Arguments invalides pour {self.name} :\n{e}", is_error=True
-            )
+            return ToolResult(f"Invalid arg {self.name} :\n{e}", is_error=True)
 
         try:
             return ToolResult(self.run(args))
