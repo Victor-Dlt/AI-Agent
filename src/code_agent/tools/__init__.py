@@ -1,9 +1,11 @@
 from code_agent.tools.base import Tool, ToolResult
 from code_agent.tools.files import ListFile, ReadFile
+from code_agent.tools.shell import RunShellTool
 
 _ALL_TOOLS: list[Tool] = [
     ReadFile(),
     ListFile(),
+    RunShellTool(),
 ]
 
 TOOLS: dict[str, Tool] = {tool.name: tool for tool in _ALL_TOOLS}

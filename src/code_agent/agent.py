@@ -1,4 +1,4 @@
-from code_agent import config, llm, tools
+from code_agent import config, llm, tools, ui
 
 
 def run(messages: list[dict]) -> str:
@@ -16,8 +16,9 @@ def run(messages: list[dict]) -> str:
             if block.type != "tool_use":
                 continue
 
-            print(f"  → {block.name}({block.input})")
+            ui.tool_call(block.name, block.input)
             result = tools.execute(block.name, block.input)
+            ui.tool_result(result.content, result.is_error)
 
             results.append(
                 {
