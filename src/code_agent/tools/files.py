@@ -44,3 +44,27 @@ class ReadFile(Tool):
         if len(text) > MAX_CHARS:
             text = text[:MAX_CHARS] + f"\n\n[... cut, {len(text)} characters in total]"
         return text
+
+
+class ListFilesArgs(BaseModel):
+    path: str = Field(description="Relative path to the folder we want to list files.")
+
+
+class ListFile(Tool):
+    name = "list_files"
+    description = "List files in a folder"
+    Args = ListFilesArgs
+
+    def run(self, args: ListFilesArgs):
+        path = resolve_in_workspace(args.path)
+
+        if not path.is_dir():
+            raise ToolError(f"'{args.path}' is not a directory.")
+
+        entries = sorted(path.iterdir(), key=lambda p: (p.is_file(), p.name))
+        lines = [
+            f"{e.name}/" if e.is_dir() else e.name
+            for e in entries
+            if e.name not in {".git", ".venv", "__pycache__"}
+        ]
+        return "\n".join(lines) or "(empty directory)"

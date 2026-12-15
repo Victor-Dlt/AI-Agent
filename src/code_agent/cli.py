@@ -1,4 +1,7 @@
-from code_agent import agent
+import readline  # noqa: F401  (enables line editing & history in input())
+from pathlib import Path
+
+from code_agent import agent, ui
 
 
 def main() -> None:
@@ -7,8 +10,9 @@ def main() -> None:
 
     while True:
         try:
-            user_input = input(">> ").strip()
+            user_input = input(ui.user_prompt(str(Path.cwd().resolve()))).strip()
         except (KeyboardInterrupt, EOFError):
+            print()
             break
 
         if not user_input:
@@ -19,4 +23,4 @@ def main() -> None:
         messages.append({"role": "user", "content": user_input})
 
         answer = agent.run(messages)
-        print(f"\nAgent > {answer}\n")
+        ui.agent_answer(answer)
