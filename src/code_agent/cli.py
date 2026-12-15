@@ -1,4 +1,4 @@
-import readline  # noqa: F401  (enables line editing & history in input())
+import readline  # noqa: F401  (enables line editing and history in input())
 from pathlib import Path
 
 from code_agent import agent, ui
