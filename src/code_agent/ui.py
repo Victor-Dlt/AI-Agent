@@ -82,3 +82,23 @@ def confirm(question: str, detail: str) -> bool:
     )
     answer = input(prompt).strip().lower()
     return answer in {"y", "yes", "o", "oui"}
+
+
+def diff(lines: list[str]) -> None:
+    """Print a unified diff with git-like colors."""
+    if not lines:
+        print(f"      {style('(no changes)', GRAY)}")
+        return
+    for line in lines:
+        line = line.rstrip("\n")
+        if line.startswith(("+++", "---")):
+            colored = style(line, BOLD)
+        elif line.startswith("@@"):
+            colored = style(line, CYAN)
+        elif line.startswith("+"):
+            colored = style(line, GREEN)
+        elif line.startswith("-"):
+            colored = style(line, RED)
+        else:
+            colored = style(line, GRAY)
+        print(f"      {colored}")

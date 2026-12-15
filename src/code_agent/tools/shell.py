@@ -3,7 +3,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, Field
 
-from code_agent import ui
+from code_agent.tools import permissions
 from code_agent.tools.base import Tool, ToolError
 
 TIMEOUT = 30  # seconds
@@ -25,7 +25,7 @@ class RunShellTool(Tool):
     Args = RunShellArgs
 
     def run(self, args: RunShellArgs) -> str:
-        if not confirm(args.command):
+        if not permissions.confirm_command(args.command):
             raise ToolError("The user refused to run this command.")
         try:
             proc = subprocess.run(
@@ -47,7 +47,3 @@ class RunShellTool(Tool):
                 + f"\n[... truncated, {len(output)} characters in total]"
             )
         return f"exit code: {proc.returncode}\n{output}"
-
-
-def confirm(command: str) -> bool:
-    return ui.confirm("Run this command?", f"$ {command}")

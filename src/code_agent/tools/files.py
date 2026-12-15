@@ -2,6 +2,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, Field
 
+from code_agent.tools import permissions
 from code_agent.tools.base import Tool, ToolError
 
 WORKSPACE = Path.cwd().resolve()
@@ -68,3 +69,45 @@ class ListFile(Tool):
             if e.name not in {".git", ".venv", "__pycache__"}
         ]
         return "\n".join(lines) or "(empty directory)"
+
+
+class WriteFileArgs(BaseModel):
+    path: str = Field(
+        description="Path of the file to create or overwrite, relative to the working directory."
+    )
+    content: str = Field(description="Full content of the file.")
+
+
+class WriteFile(Tool):
+    name = "write_file"
+    description = (
+        "Creates a new file, or completely overwrites an existing one, with the given content. "
+        "Missing parent folders are created. "
+        "Every write must be approved by the user."
+    )
+    Args = WriteFileArgs
+
+    def run(self, args: WriteFileArgs) -> str:
+        path = resolve_in_workspace(args.path)
+
+        if path.is_dir():
+            raise ToolError(f"'{args.path}' is a folder not a file.")
+
+        old: str | None = None
+        if path.exists():
+            try:
+                old = path.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                raise ToolError(
+                    f"'{args.path}' isn't a text file, refusing to overwrite it."
+                ) from None
+
+        if old == args.content:
+            return f"'{args.path}' already has this content, nothing to write."
+
+        if not permissions.confirm_write(args.path, old, args.content):
+            raise ToolError("The user refused this change.")
+
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(args.content, encoding="utf-8")
+        return f"Wrote {len(args.content)} characters to '{args.path}'."
